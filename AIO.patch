@@ -24,6 +24,67 @@ index 6c545695e276c86d49280cade99ba38187db00d1..65e58544f2672a6ccfee03a3e46f23bf
 +    var inStrbg = fs.createReadStream(spiritHomeBackground())
      inStrbg.on('error', (err) => {
        aioLog('ERROR: No Background Chosen...', err)
+diff --git a/app/assets/js/events.js b/app/assets/js/events.js
+index 0348daf7694b5d9adcd168f51906a4010ae3fe20..4814490e7630b4d891a85cb9e115e78b4c6d2579 100644
+--- a/app/assets/js/events.js
++++ b/app/assets/js/events.js
+@@ -1,32 +1,7 @@
+ /* jshint esversion:6, -W033, -W117, -W097, -W116 */
+-/* Automatically Open Background Dialog, Color DL and Speedcam DL On First Checkbox Click Only */
++/* Automatically open the background and speedcam dialogs on first click. */
+ const selectBgDir = $('.menuCheck.bg input')
+-const selectColorsDL = $('.menuCheck.colors input')
+ $(function () {
+-  /* Attempt to download color scheme files if they don't exist */
+-  selectColorsDL.on('click', function () {
+-    if (selectColorsDL.hasClass('ng-pristine') && !hasColorFiles) {
+-      bootbox.confirm({
+-        title: 'The Color Scheme Tweak Requires Additional Files.',
+-        message: 'Download Color Scheme Files?',
+-        buttons: {
+-          confirm: {
+-            label: 'Download'
+-          },
+-          cancel: {
+-            label: 'Cancel'
+-          }
+-        },
+-        callback: function (result) {
+-          if (result) {
+-            ipc.send('download-aio-files', 'color-schemes.zip')
+-          } else {
+-            angular.element(selectColorsDL).scope().checked = false
+-            window.alert('You Must Download Color Files To Apply Color Scheme Tweak')
+-          }
+-        }
+-      })
+-    }
+-  })
++  // Ask for external colors at compile time, once the theme is known.
+   /* Attempt to download speedcam patch files if they don't exist */
+   angular.element($('.install-check input#IN23')).on('click', function () {
+@@ -118,11 +93,15 @@ ipc.on('selected-offscreen-bg', function (event, filepath) {
+   snackbar(`Your Infotainment Off-Screen Background: <img src="${outFile}?` + new Date().getTime() + `" alt="${filepath}">`)
+ })
+-ipc.on('set-bg', (prev) => {
+-  var bgNoCache = `${getBackground}?` + new Date().getTime()
+-  document.getElementById('imgframe').innerHTML = `<img src='${bgNoCache}' />`
+-  document.getElementById('imgmodal').innerHTML = `<img src='${bgNoCache}' />`
+-  if (`${prev}` === true) {
+-    $('#imgframe').click()
++ipc.on('set-bg', (event, preview) => {
++  const url = spiritHomeBackground() + '?' + Date.now()
++  for (const id of ['imgframe', 'imgmodal']) {
++    const frame = document.getElementById(id)
++    if (!frame) continue
++    const image = document.createElement('img')
++    image.src = url
++    frame.textContent = ''
++    frame.appendChild(image)
+   }
++  if (preview === true) $('#imgframe').click()
+ })
+ ipc.on('selected-album-art', function (event, filepath) {
 diff --git a/app/assets/js/index.js b/app/assets/js/index.js
 index 45c10102c7f6594a41023478d8297cd131d4ed66..b8c3b59de2832e6373362cef5b0f76c391635511 100644
 --- a/app/assets/js/index.js
@@ -41,24 +102,32 @@ index 45c10102c7f6594a41023478d8297cd131d4ed66..b8c3b59de2832e6373362cef5b0f76c3
 +  $('#infotnmtBG,#modalimg').attr('src', spiritHomeBackground())
  }
 diff --git a/app/controllers/home.js b/app/controllers/home.js
-index 4184371115196e7abd83eccddf5d2949696cc2ef..d3fdc2d2e7c6585b2e555917a367966859e4de6d 100644
+index 4184371115196e7abd83eccddf5d2949696cc2ef..64a895f9d5f444ebb522199237c2108e72e2c1e0 100644
 --- a/app/controllers/home.js
 +++ b/app/controllers/home.js
-@@ -84,5 +84,5 @@
+@@ -48,5 +48,6 @@
+         options: [],
+         menu: [9],
+-        mainOps: [0, 4, 7],
++        // A fresh profile must not opt into network or access changes.
++        mainOps: [7],
+         disclaimOps: 0,
+         fuelOps: 0,
+@@ -84,5 +85,5 @@
          spdExtra: speedoSave.get('spdExtra', spdExtraValues),
          speedoOps: speedoSave.get('speedoOps', speedoOps),
 -        entertainmentItems: entertainmentItems
 +        entertainmentItems: angular.copy(entertainmentItems)
        }
 
-@@ -363,5 +363,5 @@
+@@ -363,5 +364,5 @@
        }
        $scope.reset_entertainmentItems = function () {
 -        $scope.userentertainmentItems = entertainmentItems
 +        $scope.user.entertainmentItems = angular.copy(entertainmentItems)
        }
        $scope.reset_spdValues = function () {
-@@ -542,5 +542,7 @@
+@@ -542,5 +543,7 @@
        $scope.loadLast = function () {
          if (lastView.size === 0) {
 -          lastView.set($scope.user)
@@ -67,6 +136,67 @@ index 4184371115196e7abd83eccddf5d2949696cc2ef..d3fdc2d2e7c6585b2e555917a3679668
 +          return
          }
          $scope.user = lastView.store
+@@ -568,5 +571,5 @@
+         $scope.rmCpDir = op
+       })
+-      ipc.on('set-copy-loc', (loc) => {
++      ipc.on('set-copy-loc', (event, loc) => {
+         $scope.user.copydir = loc
+         snackbar(`Save _copy_to_usb folder to ${persistantData.get('copyFolderLocation')}`, 3)
+@@ -666,4 +669,24 @@
+         })
+       }
++      // Export belongs to this editor session, outside the saved AIO options.
++      $scope.spirit = { busy: false, status: '', folder: '' }
++      $scope.exportNavigation = function () {
++        const state = $scope.spirit
++        if (state.busy) return
++        state.busy = true
++        state.status = 'Exporting…'
++        state.folder = ''
++        function finish (status, folder) {
++          $scope.$evalAsync(() => {
++            state.busy = false
++            state.status = status
++            state.folder = folder || ''
++          })
++        }
++        return Promise.resolve().then(() => window.spiritExport()).then(result => {
++          if (result) finish(`Exported build ${result.build}`, result.folder)
++          else finish('Export canceled')
++        }, err => finish(`Export failed. ${err && err.message || 'Check the package and destination.'}`))
++      }
+       ipc.on('start-compile', function () {
+         $scope.startCompile()
+@@ -768,9 +791,8 @@
+           return
+         }
+-        // check for downloaded files
+-        var spfiles = fs.existsSync(`${app.getPath('userData')}/speedcam-patch/`)
+-        var csfiles = fs.existsSync(`${app.getPath('userData')}/color-schemes/`)
+-        if ($scope.user.mainOps.includes(3)) {
+-          if (!csfiles) {
++        // Keep this in sync with checkForColorScheme in build-tweaks.js.
++        const color = $scope.user.colors
++        if ($scope.user.mainOps.includes(3) && (color < 8 || color === 11)) {
++          if (!fs.existsSync(`${app.getPath('userData')}/color-schemes/`)) {
+             bootbox.alert({
+               title: `Please Download Color Scheme Files Before Compiling`,
+@@ -839,12 +861,6 @@
+                 introJs().hideHints()
+               }, 4000)
+-              rimraf(`${tmpdir}`, (err) => {
+-                if (err) {
+-                  let m = `Error occured while deleting old '_copy_to_usb' folder: ${err}\n Try closing all other running programs and folders before compiling.`
+-                  aioLog(m, m)
+-                  return
+-                }
+-                $scope.compileTweaks()
+-              })
++              // buildTweakFile resolves the current destination before cleanup.
++              $scope.compileTweaks()
+             }
+           }
 diff --git a/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js b/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js
 index 87fd1da2c3e9a50fe4945ac2b7f9c0b32cf10a1d..bc5a851cc1a0b332c42cad40ca2f70a001a6fc1e 100644
 --- a/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js
@@ -309,7 +439,7 @@ index c6317fbfaeb897e841b1b4d47176c1e6cb38be6a..a87b27d06fdc8a6dbffde5c283675038
          }
        }
 diff --git a/app/index.html b/app/index.html
-index e49e81080722b751787121bff69e6cc371bc7017..784bd242177fc33bbad87a2b52ab6510ee83383d 100644
+index e49e81080722b751787121bff69e6cc371bc7017..fa10f0374b206ed58a5d3f675c2cdfd95a9a0785 100644
 --- a/app/index.html
 +++ b/app/index.html
 @@ -23,5 +23,5 @@
@@ -319,3 +449,120 @@ index e49e81080722b751787121bff69e6cc371bc7017..784bd242177fc33bbad87a2b52ab6510
 +  <title>Miata Spirit | MZD-AIO community development build</title>
    <script>if (typeof module === 'object') {window.module = module; module = undefined;}</script>
    <script src="./assets/vendor/jquery.min.js"></script>
+@@ -48,4 +48,5 @@
+   <script src="./assets/js/spdValues.js"></script>
+   <script src="./assets/js/audioSourceList.js"></script>
++  <script src="./spirit/navigation.js"></script>
+   <script src="./assets/js/messages-settings.js"></script>
+   <!--script src="./assets/vendor/angular-mocks/angular-mocks.js"></script>-->
+diff --git a/app/main.js b/app/main.js
+index b7e841335c677e2246812a69dc25bcf9f3f3175c..706f245a19432e73052238421f0606f2c7f31447 100644
+--- a/app/main.js
++++ b/app/main.js
+@@ -14,4 +14,6 @@
+ const electron = require('electron')
+ const app = electron.app
++// Isolate desktop settings before any module creates its store.
++app.setPath('userData', require('path').join(app.getPath('appData'), 'Miata Spirit'))
+ const BrowserWindow = electron.BrowserWindow
+ const Menu = electron.Menu
+@@ -75,6 +77,5 @@ crashReporter.start({
+   companyName: 'Trevelopment',
+   submitURL: 'https://trevelopment.com/crash/bin/mini-breakpad-server',
+-  uploadToServer: true,
+-  extra: persistantData.store
++  uploadToServer: false
+ })
+ if (isDev) {
+@@ -108,6 +109,12 @@ app.setName(pjson.productName || 'MZD-AIO-TI')
+
+ function initialize () {
+-  if (!persistantData.has('copyFolderLocation')) {
+-    persistantData.set('copyFolderLocation', app.getPath('desktop'))
++  // The compiler clears _copy_to_usb on each build. Keep the original
++  // editor's output outside this profile even when both use Desktop.
++  function spiritLocation (loc) {
++    return path.join(app.getPath(loc), 'Miata Spirit')
++  }
++  const current = persistantData.get('copyFolderLocation')
++  if (!current || path.basename(current) !== 'Miata Spirit') {
++    persistantData.set('copyFolderLocation', spiritLocation('desktop'))
+   }
+
+@@ -191,6 +198,6 @@ function initialize () {
+
+     function setCopyLoc (loc) {
+-      persistantData.set('copyFolderLocation', app.getPath(loc))
+-      win.webContents.send('set-copy-loc', app.getPath(loc))
++      persistantData.set('copyFolderLocation', spiritLocation(loc))
++      win.webContents.send('set-copy-loc', spiritLocation(loc))
+       console.log(`Copy_to_usb: ${persistantData.get('copyFolderLocation')}`)
+     }
+@@ -269,23 +276,5 @@ function initialize () {
+       persistantData.set('menuLock', true)
+     }
+-    // Manage automatic updates
+-    try {
+-      if (!process.execPath.includes('electron')) { // match(/[\\\/]electron/)) {
+-        require('./lib/auto-update/update.js')({
+-          url: (pjson.config.update) ? pjson.config.update.url || false : false,
+-          version: app.getVersion()
+-        })
+-        ipc.on('update-downloaded', (autoUpdater) => {
+-          // Elegant solution: display unobtrusive notification messages
+-          mainWindow.webContents.send('update-downloaded')
+-          ipc.on('update-and-restart', () => {
+-            autoUpdater.quitAndInstall()
+-          })
+-        })
+-      }
+-    } catch (e) {
+-      console.error(e.message)
+-      dialog.showErrorBox('Update Error', e.message)
+-    }
++    // Stock desktop updates cannot update a Miata Spirit build.
+     try {
+       getUSBDrives()
+@@ -357,12 +346,16 @@ function initialize () {
+     })
+     imageJoin.loadURL(`file://${__dirname}/views/joiner.html#joiner`)
+-    imageJoin.on('did-finish-load', () => {})
+-    ipc.on('bg-prev', () => {
+-      previewClose = true
+-    })
+-    // Update the background preview in the Main Window on joiner Window close
+-    imageJoin.on('closed', () => {
+-      mainWindow.webContents.send('set-bg', previewClose)
++    const joiner = imageJoin
++    function requestPreview (event) {
++      if (event.sender === joiner.webContents) previewClose = true
++    }
++    ipc.on('bg-prev', requestPreview)
++    joiner.once('closed', () => {
++      ipc.removeListener('bg-prev', requestPreview)
++      if (imageJoin !== joiner) return
+       imageJoin = null
++      if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
++        mainWindow.webContents.send('set-bg', previewClose)
++      }
+     })
+   })
+diff --git a/app/views/main.htm b/app/views/main.htm
+index 64a852f9034775baad1c460e046a545e80990363..b526ec57eb912cb1c478e0739d31fb1f11f29451 100644
+--- a/app/views/main.htm
++++ b/app/views/main.htm
+@@ -1,3 +1,14 @@
+ <div id="header" style="" class="w3-teal" ng-cloak>
++  <div id="spiritExportPanel" style="position:absolute;left:58px;top:50%;transform:translateY(-50%);z-index:1;font:13px Arial,sans-serif;text-align:left">
++    <button type="button" id="spiritExport" class="btn btn-sm w3-ripple" style="background:#12252d;color:white;padding:6px 10px;text-align:left;line-height:1.25"
++      ng-click="exportNavigation()" ng-disabled="spirit.busy" aria-describedby="spiritExportNotice">
++      <strong>Export navigation + fixes</strong><br><span id="spiritExportNotice" style="font-size:11px;color:#a6f1e8">Miata Spirit · VM package</span>
++    </button>
++    <div ng-show="spirit.status" style="position:absolute;top:calc(100% + 10px);width:330px;padding:12px 30px 12px 12px;box-shadow:0 2px 9px #0005;background:#12252d;color:white;overflow-wrap:anywhere">
++      <button type="button" ng-hide="spirit.busy" aria-label="Dismiss" ng-click="spirit.status='';spirit.folder=''" style="border:none;background:none;font-size:20px;position:absolute;right:4px;top:3px">×</button>
++      <div id="spiritExportStatus" role="status" aria-live="polite" ng-bind="spirit.status"></div>
++      <div id="spiritExportFolder" ng-if="spirit.folder" ng-bind="spirit.folder" style="margin-top:6px;user-select:text;-webkit-user-select:text"></div>
++    </div>
++  </div>
+   <h1 id="mzd-title" class="mazda">MZD-AIO
+     <small><i>v</i>{{appVer}}</small>

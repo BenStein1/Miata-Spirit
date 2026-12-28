@@ -4,7 +4,25 @@
 
 A free community project for Mazda Connect. We’re building on [Trevelopment’s MZD-AIO 2.8.6](https://github.com/Trevelopment/MZD-AIO/tree/409c724ed860497b2a34f9367cb4a019287846ea) to keep the controls owners know, retire unwanted audio services and run navigation with offline OpenStreetMap data.
 
-**Development source only.** No ready-to-install USB image is distributed here. The work so far targets one North American 74.00.324A application layout. A version number alone cannot establish that another unit has the same files, optional equipment, AIO choices or storage behavior.
+## Build the desktop editor
+
+On Linux, keep the original MZD-AIO-TI 2.8.6 installed. From the Miata Spirit repository root, use Python 3.11 or newer and Git.
+
+```sh
+python3 -IB build_desktop.py
+./local/desktop/Miata-Spirit
+```
+
+The builder checks the installed archive in `/opt/MZD-AIO-TI`, applies the changes to a local copy and reads back every changed member. Pass `--base PATH` for a different location of the same Linux build. Use `--output PATH` to choose a fresh destination. The app shares runtime libraries and stock backgrounds with the original installation. Its separate preferences start empty. It disables stock automatic updates and crash uploads.
+
+### Which button to use
+
+- **Start Compilation** uses AIO’s theme picker, selected tweaks and USB compiler. It rebuilds `Miata Spirit/_copy_to_usb` under Desktop by default. Keep your only copies of themes and exports outside that scratch folder. Bundled and custom themes can be selected without downloading the color pack. Some color schemes still require the original assets.
+- **Export navigation + fixes** verifies and copies an existing matched development package to a new folder on the computer. Select the build ID folder containing both `Install` and `Remove`, then choose a separate destination. Build the desktop with `--pair PATH_TO_BUILD_ID_FOLDER` to remember a trusted local source. That setting records its absolute path. Keep the generated desktop private.
+
+The navigation package assumes existing authorized root and a working AIO USB handoff. It contains a fixed set of application changes against an already configured system. It does not incorporate new checkbox selections. Keep the two outputs separate. Combining them could replace an entry script or change files required for rollback. Map data goes on a separate SD card.
+
+**Vehicle validation is still open.** The development pair targets one North American 74.00.324A application layout. The public project provides the exporter and components. It excludes the donor’s vehicle files and paired recovery data. A version number alone cannot establish that another unit has the same files, optional equipment, AIO choices or storage behavior.
 
 ## What works today
 
@@ -22,6 +40,7 @@ Run from the repository root on Linux with Python 3.11+, Node.js, a C++17 compil
 node app/spirit/audio/events.test.js
 python3 -IB test/spirit/registry_test.py
 python3 -IB test/spirit/check_pair_test.py
+python3 -IB test/spirit/export_pair_test.py
 python3 -IB app/spirit/search/test_search.py
 ```
 

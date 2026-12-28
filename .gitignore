@@ -11,6 +11,8 @@ __pycache__/
 *.TAR
 /Install/
 /Remove/
+/local/
+local-pair.json
 .idea
 *.log
 /out

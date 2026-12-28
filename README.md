@@ -4,9 +4,20 @@
 
 Free community development for Mazda Connect. [Features, tests, credits and limitations](app/spirit/README.md) · [800×480 wallpaper](app/spirit/wallpaper.png) · [Audio changes](app/spirit/audio/README.md) · [Address search](app/spirit/search/README.md)
 
-**Source preview for developers. No USB release.** The editor and panel fixes apply to Trevelopment’s MZD-AIO 2.8.6. The optional audio registry, keyboard and offline Valhalla tools can be tested separately. Integration of these components on individual cars is still under development. This repository contains the changes and their tests. Vehicle files, personal themes, prebuilt installers, map data and firmware are excluded.
+## Run the AIO desktop
 
-## Try the AIO changes
+Miata Spirit uses the original MZD-AIO 2.8.6 theme picker, tweak list and USB compiler. Build a separate Linux desktop using your installed MZD-AIO-TI 2.8.6, Git and Python 3.11 or newer. From this checkout run
+
+```sh
+python3 -IB build_desktop.py
+./local/desktop/Miata-Spirit
+```
+
+**Start Compilation** builds the selected AIO tweaks in `Desktop/Miata Spirit/_copy_to_usb` by default. The original editor and its preferences stay in place.
+
+**Export navigation + fixes** checks and copies both halves of an existing matched VM build. It assumes an already authorized rooted system with a working AIO handoff. The public checkout contains no vehicle-specific Install or Remove payload. The export stays separate from ordinary compilation to preserve the original files needed for recovery. Physical installation and recovery remain unverified. [Build options and USB workflow](app/spirit/README.md#build-the-desktop-editor).
+
+## Test the source patch separately
 
 Use a clean checkout of the [upstream fork](https://github.com/BenStein1/MZD-AIO-upstream/tree/409c724ed860497b2a34f9367cb4a019287846ea) and run these commands from the Miata Spirit root. They apply the reviewed [source patch](AIO.patch) to a new local directory and run the editor tests. They do not run Electron or any installer.
 
@@ -19,7 +30,10 @@ cp -R app/spirit ../aio-spirit/app/ &&
 mkdir -p ../aio-spirit/test &&
 cp -R test/spirit ../aio-spirit/test/ &&
 node ../aio-spirit/test/spirit/editor.test.js &&
-node ../aio-spirit/test/spirit/lifetime.test.js
+node ../aio-spirit/test/spirit/lifetime.test.js &&
+node ../aio-spirit/test/spirit/preview.test.js &&
+node ../aio-spirit/test/spirit/compiler.test.js &&
+node ../aio-spirit/test/spirit/navigation.test.js
 ```
 
 The existing background option uses the included artwork when no user image is saved. Choosing another image keeps that image local. The original background option remains opt-in. The patch also fixes repeated audio-order compilation, source reset, empty compile history, duplicate panel loading and outstanding availability checks.

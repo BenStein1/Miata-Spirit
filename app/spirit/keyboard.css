@@ -1,0 +1,104 @@
+/* GTA keyboard. One skin for Mazda's five button grids. Keep their hit
+   boxes, alignment, key order, locale labels and controller state machine.
+   The stock rules assign bitmap stacks by layout, control ID and state. */
+.KeyboardCtrl {
+  background: #101114;
+  font-family: Tipperary, sans-serif;
+}
+.KeyboardCtrl .inputDiv {
+  background: #202126;
+  border-radius: 7px;
+}
+.KeyboardCtrl .inputDiv .placeholder {color:#bcbec6}
+.addressKeyboard .KeyboardCtrl .inputDiv .inputSpan.placeholder {
+  font-size: 30px;
+  line-height: 39px;
+}
+.KeyboardCtrl .inputDiv #fadeLeft,
+.KeyboardCtrl .inputDiv #fadeRight {
+  background-image: -o-linear-gradient(left, #202126, rgba(32,33,38,0));
+  background-image: linear-gradient(to right, #202126, rgba(32,33,38,0));
+}
+.KeyboardCtrl .inputDiv .caret {background:#ff5649 !important}
+.KeyboardCtrl .inputDiv .highlightedSpan,
+.KeyboardCtrl .inputDiv .addressSelected {background:#a5100c !important}
+.KeyboardCtrl .inputBoxTouchActiveArea {
+  background: transparent !important;
+  border-radius: 7px;
+}
+.KeyboardCtrl .inputBoxTouchActiveArea.focused,
+.KeyboardCtrl .inputBoxTouchActiveArea.activeState {
+  box-shadow: inset 0 0 0 3px #e34a3e;
+}
+.KeyboardCtrl .btnWrapper .btn,
+.KeyboardCtrl .controlsWrapper [class*="KeyboardCtrlDeleteBtn_"],
+.KeyboardCtrl .suggestionRowWrapper .suggestionArrow,
+.KeyboardCtrl .suggestionRowWrapper .suggestionSpan {
+  background-color: #303136 !important;
+  background-image: none !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1.5px #101114;
+  text-shadow: none;
+  cursor: pointer;
+}
+.KeyboardCtrl .controlsWrapper .btn,
+.KeyboardCtrl .controlsWrapper [class*="KeyboardCtrlDeleteBtn_"],
+.KeyboardCtrl .suggestionRowWrapper .suggestionArrow {
+  background-color: #414249 !important;
+}
+.KeyboardCtrl .suggestionRowWrapper .suggestionBgDiv {background: #101114 !important}
+.KeyboardCtrl .controlsWrapper [id="btnSpacebar"] {
+  background-color: #303136 !important;
+  text-transform: capitalize;
+}
+.KeyboardCtrl .controlsWrapper #btnLayoutSwitch:not(.smallText) {font-size: 29px}
+.KeyboardCtrl .controlsWrapper [id="btnOK"] {
+  background-color: #471e20 !important;
+  box-shadow: inset 0 0 0 1.5px #101114, inset 0 0 0 4px #bf3024;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='32' viewBox='0 0 36 32'><path d='M5 16l9 9L31 7' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' fill='none'/></svg>") !important;
+}
+.KeyboardCtrl .controlsWrapper #btnCancel {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M6 6l20 20M6 26L26 6' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' fill='none'/></svg>") !important;
+}
+.KeyboardCtrl .controlsWrapper #btnGlobe {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'><path d='M3 18a15 15 0 1 0 30 0 15 15 0 1 0-30 0M3 18h30M18 3C8 10 8 26 18 33 28 26 28 10 18 3Z' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' fill='none'/></svg>") !important;
+}
+.KeyboardCtrl .controlsWrapper [class*="KeyboardCtrlDeleteBtn_"] {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='34' viewBox='0 0 44 34'><path d='M3 17L14 4h24q3 0 3 3v20q0 3-3 3H14ZM20 11l12 12M20 23l12-12' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' fill='none'/></svg>") !important;
+}
+.KeyboardCtrl .controlsWrapper #btnShift {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='36' viewBox='0 0 40 36'><path d='M20 3L3 20h9v12h16V20h9Z' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' fill='none'/></svg>") !important;
+}
+.KeyboardCtrl .controlsWrapper #btnShift.capsLock {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='42' viewBox='0 0 40 42'><path d='M20 2L3 19h9v12h16V19h9ZM12 38h16' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' fill='%23fff'/></svg>") !important;
+}
+.KeyboardCtrl .controlsWrapper #btnShift.noIcon {background-image:none !important}
+.KeyboardCtrl .controlsWrapper #btnMod {background-image:url("../images/Icn_Small_En.png") !important}
+.KeyboardCtrl .suggestionRowWrapper #arrowLeft {background-image:url("../images/Icn_Bck.png") !important}
+.KeyboardCtrl .suggestionRowWrapper #arrowRight {background-image:url("../images/Icn_Fwd.png") !important}
+
+/* Commander focus, momentary touch/press, unavailable. */
+.KeyboardCtrl .btnWrapper .btn.focused,
+.KeyboardCtrl .controlsWrapper .KeyboardCtrlDeleteBtn_Fs,
+.KeyboardCtrl .suggestionRowWrapper .focused {
+  background-color: #a5100c !important;
+  box-shadow: inset 0 0 0 1.5px #101114, inset 0 0 0 3.5px #ff8879;
+}
+.KeyboardCtrl .btnWrapper .btn.activeState,
+.KeyboardCtrl .controlsWrapper .KeyboardCtrlDeleteBtn_Dwn,
+.KeyboardCtrl .controlsWrapper .KeyboardCtrlDeleteBtn_Hd,
+.KeyboardCtrl .suggestionRowWrapper .activeState {
+  background-color: #d33128 !important;
+}
+.KeyboardCtrl .btnWrapper .btn.disabled,
+.KeyboardCtrl .controlsWrapper #btnOK.disabled,
+.KeyboardCtrl .controlsWrapper .KeyboardCtrlDeleteBtn_Ds,
+.KeyboardCtrl .suggestionRowWrapper .disabled {
+  background-color: #303136 !important;
+  color: #c0c0c4 !important;
+  box-shadow: inset 0 0 0 1.5px #101114;
+  opacity: .74;
+  cursor: default;
+}

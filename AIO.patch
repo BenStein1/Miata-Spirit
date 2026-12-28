@@ -1,0 +1,321 @@
+diff --git a/app/assets/js/audioSourceList.js b/app/assets/js/audioSourceList.js
+index acbce87975c7eaac6f83e54e0321fc414700905d..57e840fc2733f35bd524e9bf769683d5c539ab77 100644
+--- a/app/assets/js/audioSourceList.js
++++ b/app/assets/js/audioSourceList.js
+@@ -1,4 +1,3 @@
+ /* jshint esversion:6, -W117 */
+-var listOrder = ''
+ var entertainmentItems = [
+   { label: 'USB A', menuItem: 'UsbAudioAPos', pos: 1 },
+@@ -22,4 +21,5 @@ var entertainmentItems = [
+
+ function buildEntList (user) {
++  var listOrder = ''
+   mkdirp.sync(`${tmpdir}/config/audio_order_AND_no_More_Disclaimer/both/jci/gui/apps/system/js/`)
+   for (var item in user.entertainmentItems) {
+diff --git a/app/assets/js/build-tweaks.js b/app/assets/js/build-tweaks.js
+index 6c545695e276c86d49280cade99ba38187db00d1..65e58544f2672a6ccfee03a3e46f23bfd9a66411 100644
+--- a/app/assets/js/build-tweaks.js
++++ b/app/assets/js/build-tweaks.js
+@@ -608,5 +608,5 @@ function buildTweak (user) {
+   // Add chosen background
+   if (user.mainOps.includes(2)) {
+-    var inStrbg = fs.createReadStream(`${getBackground}`)
++    var inStrbg = fs.createReadStream(spiritHomeBackground())
+     inStrbg.on('error', (err) => {
+       aioLog('ERROR: No Background Chosen...', err)
+diff --git a/app/assets/js/index.js b/app/assets/js/index.js
+index 45c10102c7f6594a41023478d8297cd131d4ed66..6580549e5fe947aeb99b287974ce88431728c1ab 100644
+--- a/app/assets/js/index.js
++++ b/app/assets/js/index.js
+@@ -530,5 +530,10 @@ function replaceInFile (someFile, toReplace, replacement, callback) {
+ }
+
++function spiritHomeBackground () {
++  // The picker always writes to the user's own file, never to the bundled artwork.
++  return fs.existsSync(getBackground) ? getBackground : `${approot}/spirit/wallpaper.png`
++}
++
+ function updateBgModal () {
+-  $('#infotnmtBG,#modalimg').attr('src', `${getBackground}`)
++  $('#infotnmtBG,#modalimg').attr('src', spiritHomeBackground())
+ }
+diff --git a/app/controllers/home.js b/app/controllers/home.js
+index 4184371115196e7abd83eccddf5d2949696cc2ef..d3fdc2d2e7c6585b2e555917a367966859e4de6d 100644
+--- a/app/controllers/home.js
++++ b/app/controllers/home.js
+@@ -84,5 +84,5 @@
+         spdExtra: speedoSave.get('spdExtra', spdExtraValues),
+         speedoOps: speedoSave.get('speedoOps', speedoOps),
+-        entertainmentItems: entertainmentItems
++        entertainmentItems: angular.copy(entertainmentItems)
+       }
+
+@@ -363,5 +363,5 @@
+       }
+       $scope.reset_entertainmentItems = function () {
+-        $scope.userentertainmentItems = entertainmentItems
++        $scope.user.entertainmentItems = angular.copy(entertainmentItems)
+       }
+       $scope.reset_spdValues = function () {
+@@ -542,5 +542,7 @@
+       $scope.loadLast = function () {
+         if (lastView.size === 0) {
+-          lastView.set($scope.user)
++          closeHelpDrop()
++          snackbar('No previous compile found.')
++          return
+         }
+         $scope.user = lastView.store
+diff --git a/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js b/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js
+index 87fd1da2c3e9a50fe4945ac2b7f9c0b32cf10a1d..bc5a851cc1a0b332c42cad40ca2f70a001a6fc1e 100644
+--- a/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js
++++ b/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js
+@@ -16,5 +16,5 @@ var globalAIOerror = null;
+ //var aioWsVideo = null;
+ //var AIOvideo = false;
+-function StartAIOApp() {
++function StartAIOApp(view) {
+   try {
+     $('#SbSpeedo, #Sbfuel-bar-wrapper').fadeOut();
+@@ -25,5 +25,5 @@ function StartAIOApp() {
+   // *****************************
+   // AIO info
+-  getAppListData();
++  getAppListData(view);
+   $('button').on('click', function () {
+     $('button').removeClass('selectedItem');
+@@ -143,12 +143,13 @@ function changeLayout(newlayout) {
+ }
+
+-function getAppListData() {
++function getAppListData(view) {
+   try {
+     $.getJSON("../opera/opera_dir/userjs/additionalApps.json", function (data) {
++      if (view && (view.aioClosed || !view.divElt.parentNode)) return;
+       appListData = data;
+       hasAA();
+-      hasCS();
+-      hasSwap();
+-      hasErrLog();
++      [hasCS, hasSwap, hasErrLog].forEach(function (check) {
++        try { check(view); } catch (error) { log.debug("Panel check unavailable"); }
++      });
+       if (typeof CustomApplicationsHandler === "object") {
+         var custApps = CustomApplicationsHandler.getMenuItems();
+@@ -415,14 +416,14 @@ function hasAA() {
+ }
+
+-function hasSwap() {
+-  aioWs('if [ -e /tmp/mnt/sd*1/swapfile ]; then echo AIO_FC_SWAP; else echo AIO_FC_NOSWAP; fi ');
++function hasSwap(view) {
++  aioWs('if [ -e /tmp/mnt/sd*1/swapfile ]; then echo AIO_FC_SWAP; else echo AIO_FC_NOSWAP; fi ', undefined, view);
+ }
+
+-function hasCS() {
+-  aioWs('if [ -e /jci/scripts/cs_receiver_arm ]; then echo AIO_FC_CS; else echo AIO_FC_NOCS; fi ');
++function hasCS(view) {
++  aioWs('if [ -e /jci/scripts/cs_receiver_arm ]; then echo AIO_FC_CS; else echo AIO_FC_NOCS; fi ', undefined, view);
+ }
+
+-function hasErrLog() {
+-  aioWs('if [ -e /tmp/root/casdk-error.log ]; then echo AIO_FC_ERR; else echo AIO_FC_NOERR; fi ');
++function hasErrLog(view) {
++  aioWs('if [ -e /tmp/root/casdk-error.log ]; then echo AIO_FC_ERR; else echo AIO_FC_NOERR; fi ', undefined, view);
+ }
+
+@@ -714,5 +715,34 @@ framework.sendEventToMmui("usbaudio", "SelectSongs"); // these functions would a
+ /* websocket
+ ============================================================================================= */
+-function aioWs(action, waitMessage) {
++// Only the initial availability checks belong to the panel's lifetime.
++function aioWatchProbe(ws, action, view) {
++  var pending = view.aioProbes;
++  var done = false;
++  function stop() {
++    if (done) return;
++    done = true;
++    clearTimeout(timer);
++    var index = pending.indexOf(stop);
++    if (index !== -1) pending.splice(index, 1);
++    ws.onmessage = ws.onopen = ws.onerror = ws.onclose = null;
++    try { ws.close(); } catch (error) {}
++  }
++  pending.push(stop);
++  var timer = setTimeout(stop, 4000);
++  ws.onerror = ws.onclose = stop;
++  ws.onopen = function () {
++    if (done || view.aioClosed || !view.divElt.parentNode) return stop();
++    try { ws.send(action); } catch (error) { stop(); }
++  };
++  ws.onmessage = function (event) {
++    if (done || view.aioClosed || !view.divElt.parentNode) return stop();
++    if (typeof event.data === "string" && event.data.indexOf("AIO_FC_") !== -1) {
++      stop();
++      AioFileCheck(event.data);
++    }
++  };
++}
++
++function aioWs(action, waitMessage, view) {
+   function closeWS() {
+     if (ws !== null) {
+@@ -724,4 +754,5 @@ function aioWs(action, waitMessage) {
+   var msgnum = -1;
+   var ws = new WebSocket('ws://127.0.0.1:9997/');
++  if (view && view.aioProbes) return aioWatchProbe(ws, action, view);
+   var focusBtn = $('button.selectedItem');
+   ws.onmessage = function (event) {
+@@ -794,2 +825,6 @@ $('button:focus').css({'background':'','color':''});
+ };
+ }*/
++
++if (typeof AIOTweaksTmplt === "function" && AIOTweaksTmplt.waiting) {
++  AIOTweaksTmplt.waiting.startPanel();
++}
+diff --git a/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/templates/AIOTweaks/js/AIOTweaksTmplt.js b/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/templates/AIOTweaks/js/AIOTweaksTmplt.js
+index 8f60fca50296b759c87e5b72868b0026d364231d..49c81286eb0258be98d1a12c18eff60e725ad802 100644
+--- a/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/templates/AIOTweaks/js/AIOTweaksTmplt.js
++++ b/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/templates/AIOTweaks/js/AIOTweaksTmplt.js
+@@ -37,4 +37,40 @@ function AIOTweaksTmplt(uiaId, parentDiv, templateID, controlProperties) {
+   this.divElt.className = "TemplateFull AIOTweaksTmplt";
+   parentDiv.appendChild(this.divElt);
++  this.aioProbes = [];
++  this.aioClosed = false;
++  var view = this;
++  function start() {
++    if (view.startPanel !== start || !view.divElt.parentNode ||
++        typeof StartAIOApp !== "function" || typeof $ !== "function") return;
++    view.started = true;
++    view.cancelLoad();
++    view.initAioTemplate();
++  }
++  // Startup already requests mzd.js. Give it time to finish before one retry.
++  if (AIOTweaksTmplt.waiting) AIOTweaksTmplt.waiting.cancelLoad();
++  this.startPanel = start;
++  AIOTweaksTmplt.waiting = this;
++  this.loadTimer = setTimeout(function () {
++    start();
++    if (view.startPanel !== start || !view.divElt.parentNode) return view.cancelLoad();
++    view.loadTimer = setTimeout(function () {
++      start();
++      if (!view.started) view.cancelLoad();
++    }, 3000);
++    if (typeof StartAIOApp !== "function") {
++      try { utility.loadScript('apps/_aiotweaks/js/mzd.js', null, start); }
++      catch (error) { view.cancelLoad(); }
++    }
++  }, 3000);
++  start();
++}
++
++AIOTweaksTmplt.prototype.cancelLoad = function () {
++  clearTimeout(this.loadTimer);
++  if (AIOTweaksTmplt.waiting === this) AIOTweaksTmplt.waiting = null;
++  this.startPanel = null;
++};
++
++AIOTweaksTmplt.prototype.initAioTemplate = function () {
+   // Build The Environment
+   this.divElt.innerHTML = '<ul id="AIO-Main" class="tab" style="margin-top:60px">' +
+@@ -188,6 +224,6 @@ function AIOTweaksTmplt(uiaId, parentDiv, templateID, controlProperties) {
+     $("#Opt").click();
+   }
+-  utility.loadScript('apps/_aiotweaks/js/mzd.js', null, StartAIOApp);
+-}
++  StartAIOApp(this);
++};
+ /*
+  *  @param clickTarget (jQuery Object) The jQuery Object to click on a single click action
+@@ -196,5 +232,5 @@ function AIOTweaksTmplt(uiaId, parentDiv, templateID, controlProperties) {
+ AIOTweaksTmplt.prototype.singleClick = function (clickTarget) {
+   if (typeof clickTarget === "string") { clickTarget = $(clickTarget) }
+-  (AIOlonghold) ? AIOlonghold = false: (typeof clickTarget === "function") ? clickTarget(arguments[1]) : clickTarget.click();
++  (this.longheld) ? this.longheld = false: (typeof clickTarget === "function") ? clickTarget(arguments[1]) : clickTarget.click();
+   clearTimeout(this.longholdTimeout);
+   this.longholdTimeout = null;
+@@ -205,8 +241,10 @@ AIOTweaksTmplt.prototype.singleClick = function (clickTarget) {
+  */
+ AIOTweaksTmplt.prototype.longClick = function (clickFunction) {
++  clearTimeout(this.longholdTimeout);
+   if (typeof clickFunction === "string") { clickFunction = $(clickFunction) }
+   var arg = arguments[1];
++  var view = this;
+   this.longholdTimeout = setTimeout(function () {
+-    AIOlonghold = true;
++    view.longheld = true;
+     (typeof clickFunction === "function") ? clickFunction(arg): clickFunction.click();
+   }, 1200);
+@@ -329,4 +367,5 @@ AIOTweaksTmplt.prototype.ControllerEvents = function (eventID) {
+ };
+ AIOTweaksTmplt.prototype.handleControllerEvent = function (eventID) {
++  if (!this.started || this.aioClosed) return 'giveFocusLeft';
+   log.debug("handleController() called, eventID: " + eventID);
+   var retValue = 'giveFocusLeft';
+@@ -347,5 +386,13 @@ AIOTweaksTmplt.prototype.handleControllerEvent = function (eventID) {
+  */
+ AIOTweaksTmplt.prototype.cleanUp = function () {
+-  $(".AIOTweaksTmplt").remove();
++  this.aioClosed = true;
++  this.cancelLoad();
++  clearTimeout(this.longholdTimeout);
++  while (this.aioProbes.length) this.aioProbes.pop()();
++  if (typeof $ !== "function") {
++    if (this.divElt.parentNode) this.divElt.parentNode.removeChild(this.divElt);
++    return;
++  }
++  $(this.divElt).remove();
+   $("html").removeClass("showBg");
+   $("body").css({ "display": "" });
+diff --git a/app/files/tweaks/config/jci/opera/opera_dir/userjs/additionalApps.js b/app/files/tweaks/config/jci/opera/opera_dir/userjs/additionalApps.js
+index c6317fbfaeb897e841b1b4d47176c1e6cb38be6a..a87b27d06fdc8a6dbffde5c283675038b4de2934 100644
+--- a/app/files/tweaks/config/jci/opera/opera_dir/userjs/additionalApps.js
++++ b/app/files/tweaks/config/jci/opera/opera_dir/userjs/additionalApps.js
+@@ -4,4 +4,25 @@ var additionalAppsConfig = '/jci/opera/opera_dir/userjs/additionalApps.json';
+ var additionalApps = [];
+
++// The settings preload installs its own startup hooks. Retry it once only if
++// the first load never initialized, independently of menu registration.
++var aioSettingsPending = false;
++function aioPreloadSettings(path) {
++  if (aioSettingsPending || typeof AIOlonghold !== "undefined") return;
++  aioSettingsPending = true;
++  function request(retried) {
++    var timer = setTimeout(finish, 3000);
++    function finish() {
++      if (timer === null) return;
++      clearTimeout(timer);
++      timer = null;
++      if (!retried && typeof AIOlonghold === "undefined") request(true);
++      else aioSettingsPending = false;
++    }
++    try { utility.loadScript(path, null, finish); }
++    catch (error) { finish(); }
++  }
++  request(false);
++}
++
+ /**
+  * Sets up the additional apps and MMUI message interception magic
+@@ -34,5 +55,9 @@ function addAdditionalApps() {
+         if (additionalApp.preload !== undefined) {
+           var preloadPath = "apps/" + additionalApp.name + "/js/" + additionalApp.preload;
+-          utility.loadScript(preloadPath);
++          if (additionalApp.name === "_aiotweaks" && additionalApp.preload === "AIO-startup.js") {
++            aioPreloadSettings(preloadPath);
++          } else {
++            utility.loadScript(preloadPath);
++          }
+         }
+       }
+diff --git a/app/index.html b/app/index.html
+index e49e81080722b751787121bff69e6cc371bc7017..784bd242177fc33bbad87a2b52ab6510ee83383d 100644
+--- a/app/index.html
++++ b/app/index.html
+@@ -23,5 +23,5 @@
+   <meta name="description" content="MZD-AIO-TI | MZD All In One Tweaks Installer.  An Installer And Uninstaller for 40+ 'Tweaks' For the Mazda MZD Infotainment System.">
+   <meta name="author" content="Trevelopment | Trevor G Martin">
+-  <title>MZD-AIO-TI | MZD All In One Tweaks Installer.</title>
++  <title>Miata Spirit | MZD-AIO community development build</title>
+   <script>if (typeof module === 'object') {window.module = module; module = undefined;}</script>
+   <script src="./assets/vendor/jquery.min.js"></script>

@@ -25,7 +25,7 @@ index 6c545695e276c86d49280cade99ba38187db00d1..65e58544f2672a6ccfee03a3e46f23bf
      inStrbg.on('error', (err) => {
        aioLog('ERROR: No Background Chosen...', err)
 diff --git a/app/assets/js/index.js b/app/assets/js/index.js
-index 45c10102c7f6594a41023478d8297cd131d4ed66..6580549e5fe947aeb99b287974ce88431728c1ab 100644
+index 45c10102c7f6594a41023478d8297cd131d4ed66..b8c3b59de2832e6373362cef5b0f76c391635511 100644
 --- a/app/assets/js/index.js
 +++ b/app/assets/js/index.js
 @@ -530,5 +530,10 @@ function replaceInFile (someFile, toReplace, replacement, callback) {
@@ -33,7 +33,7 @@ index 45c10102c7f6594a41023478d8297cd131d4ed66..6580549e5fe947aeb99b287974ce8843
 
 +function spiritHomeBackground () {
 +  // The picker always writes to the user's own file, never to the bundled artwork.
-+  return fs.existsSync(getBackground) ? getBackground : `${approot}/spirit/wallpaper.png`
++  return fs.existsSync(getBackground) ? getBackground : path.resolve(approot, 'spirit', 'wallpaper.png')
 +}
 +
  function updateBgModal () {

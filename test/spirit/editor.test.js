@@ -51,10 +51,13 @@ function checkWallpaper () {
   const code = source('assets/js/index.js')
   const resolve = code.match(/^function spiritHomeBackground \(\) \{[\s\S]*?^}/m)
   assert.ok(resolve)
-  for (const saved of [false, true]) {
-    const ctx = { fs: { existsSync: f => saved && f === 'chosen.png' }, getBackground: 'chosen.png', approot: 'app' }
-    vm.runInNewContext(resolve[0], ctx)
-    assert.equal(ctx.spiritHomeBackground(), saved ? 'chosen.png' : 'app/spirit/wallpaper.png')
+  for (const approot of ['./app/', path.resolve('bundle/app.asar')]) {
+    for (const saved of [false, true]) {
+      const ctx = { fs: { existsSync: f => saved && f === 'chosen.png' }, getBackground: 'chosen.png', approot, path }
+      vm.runInNewContext(resolve[0], ctx)
+      const expected = path.resolve(approot, 'spirit', 'wallpaper.png')
+      assert.equal(ctx.spiritHomeBackground(), saved ? 'chosen.png' : expected)
+    }
   }
   assert.ok(code.includes("$('#infotnmtBG,#modalimg').attr('src', spiritHomeBackground())"))
   assert.ok(source('assets/js/build-tweaks.js').includes('fs.createReadStream(spiritHomeBackground())'))

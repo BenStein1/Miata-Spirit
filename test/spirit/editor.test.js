@@ -90,6 +90,28 @@ function checkLoadLast () {
   assert.equal(notices[1], 'Loaded Last Compiled Options!')
 }
 
+function checkDesktopIdentity () {
+  const main = source('main.js')
+  const init = main.slice(main.indexOf('const desktopName ='), main.indexOf('const BrowserWindow ='))
+  const parent = path.resolve('profiles')
+  const current = path.join(parent, 'KandaiCMU')
+  const previous = path.join(parent, main.match(/const previousName = '([^']+)'/)[1])
+  const app = {
+    getPath: () => parent,
+    setName: name => assert.equal(name, 'KandaiCMU'),
+    setPath (key, value) { assert.equal(key, 'userData'); this.profile = value }
+  }
+  for (const [folders, expected] of [[[], current], [[previous], previous], [[previous, current], current]]) {
+    const files = folders.map(folder => path.join(folder, 'aio-persist.json'))
+    app.profile = null
+    vm.runInNewContext(init, { app, path, fs: { existsSync: name => files.includes(name) } })
+    assert.equal(app.profile, expected)
+  }
+  assert.ok(source('index.html').includes('<title>KandaiCMU</title>'))
+  assert.ok(source('views/main.htm').includes('KandaiCMU · VM package'))
+}
+
+checkDesktopIdentity()
 checkAudioOrder()
 checkWallpaper()
 checkReset()

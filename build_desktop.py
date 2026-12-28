@@ -92,8 +92,8 @@ def patched_members(stream, root, start, work):
             b'window.spiritExport()' in members['controllers/home.js'], 'Missing export action')
     metadata = json.loads(read(stream, root, start, 'package.json'))
     require(metadata['version'] == '2.8.6', 'Unexpected editor version')
-    metadata['productName'] = 'Miata Spirit'
-    metadata['name'] = 'miata-spirit'
+    metadata['productName'] = 'KandaiCMU'
+    metadata['name'] = 'kandaicmu'
     members['package.json'] = json.dumps(metadata, ensure_ascii=False, indent=2).encode()
     for name in ASSETS:
         members[name] = (HERE/'app'/name).read_bytes()
@@ -164,12 +164,12 @@ def prepare(base, output, pair=None):
                      'resources/electron.asar', 'resources/background-images'):
             require((base/item).exists(), 'Missing runtime component '+item)
             (stage/item).symlink_to(base/item)
-        executable = stage/'Miata-Spirit'
+        executable = stage/'KandaiCMU'
         shutil.copyfile(base/'AIO', executable)
         executable.chmod(0o700)
         require(not output.exists() and not output.is_symlink(), 'Output exists')
         stage.rename(output)
-    print('Verified', count, 'desktop members. Launch', output/'Miata-Spirit')
+    print('Verified', count, 'desktop members. Launch', output/'KandaiCMU')
 
 
 if __name__ == '__main__':

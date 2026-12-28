@@ -86,9 +86,30 @@ index 0348daf7694b5d9adcd168f51906a4010ae3fe20..4814490e7630b4d891a85cb9e115e78b
  })
  ipc.on('selected-album-art', function (event, filepath) {
 diff --git a/app/assets/js/index.js b/app/assets/js/index.js
-index 45c10102c7f6594a41023478d8297cd131d4ed66..b8c3b59de2832e6373362cef5b0f76c391635511 100644
+index 45c10102c7f6594a41023478d8297cd131d4ed66..3676cb5c8fdb28f0794a07f122f09c5fa0acba42 100644
 --- a/app/assets/js/index.js
 +++ b/app/assets/js/index.js
+@@ -203,5 +203,5 @@ function updateNotes () {
+   $.get('views/update.htm', function (data) { $('#changelog').html(data) })
+   bootbox.dialog({
+-    title: `<div class='w3-center'>Welcome To MZD-AIO-TI v${app.getVersion()} | MZD All In One Tweaks Installer</div>`,
++    title: `<div class='w3-center'>KandaiCMU · MZD-AIO ${app.getVersion()}</div>`,
+     message: `<div id='changelog'></div><button id='upVerBtn' style='display:none;font-weight:800;' class='w3-btn w3-hover-green w3-hover-text-black w3-display-bottommiddle' onclick='bootbox.hideAll();'>OK</button><br>`,
+     className: 'update-info',
+@@ -252,5 +252,5 @@ function updateNotesCallback () {
+     $('body').prepend('<div id="super-overlay" style="z-index:999999;width:9999px;height:9999px;display:block;position:fixed;background:transparent;"></div>')
+     var firstTimeMessage = bootbox.dialog({
+-      title: `<div class='w3-center'>Welcome To MZD-AIO-TI v${app.getVersion()} | MZD All In One Tweaks Installer</div>`,
++      title: `<div class='w3-center'>KandaiCMU · MZD-AIO ${app.getVersion()}</div>`,
+       message: `<div class='w3-center'><h3>Welcome to the AIO!</h3></div><div class='w3-justify'> <b>All changes happen at your own risk! Please understand that you can damage or brick your infotainment system running these tweaks!  If you are careful, follow all instructions carefully, and heed all warnings, the chances of damaging your system are greatly reduced.<br>For more help, open the <a href='' onclick='helpDropdown()'>Help Panel</a> or visit <a href='https://mazdatweaks.com' class="link">MazdaTweaks.com</a><br><br>I appreciate feedback<br>use the <a href='' onclick='$("#feedback").click()'>feedback link</a> below to let me know what you think.<br><br><a href class='w3-btn w3-blue' onclick='$("#tourBtn").click()'>Take The Tour</a><br></center><br><h2><b>***NOTE: FOR FIRMWARE V59.00.502+*** CAN ONLY INSTALL TWEAKS AFTER <a href="" onclick="externalLink('im-super-serial')" title="By Serial Connection">GAINING ACCESS VIA SERIAL CONNECTION </a><b>.  THEN YOU WILL NEED TO INSTALL THE AUTORUN & RECOVERY SCRIPTS AFTER GAINING SERIAL ACCESS.</h2><br></b></div><div id="first-time-msg-btn" class="w3-center"><img class='loader' src='./files/img/load-0.gif' alt='...' /></div>`,
+       closeButton: false,
+@@ -277,5 +277,5 @@ function helpDropdown () {
+         body: 'Visit MazdaTweaks.com for more help',
+         icon: 'favicon.ico',
+-        tag: 'MZD-AIO-TI',
++        tag: 'KandaiCMU',
+         silent: true
+       })
 @@ -530,5 +530,10 @@ function replaceInFile (someFile, toReplace, replacement, callback) {
  }
 
@@ -102,7 +123,7 @@ index 45c10102c7f6594a41023478d8297cd131d4ed66..b8c3b59de2832e6373362cef5b0f76c3
 +  $('#infotnmtBG,#modalimg').attr('src', spiritHomeBackground())
  }
 diff --git a/app/controllers/home.js b/app/controllers/home.js
-index 4184371115196e7abd83eccddf5d2949696cc2ef..64a895f9d5f444ebb522199237c2108e72e2c1e0 100644
+index 4184371115196e7abd83eccddf5d2949696cc2ef..c8cf8a2034ffa7a542366ed3bb77effc93005a8a 100644
 --- a/app/controllers/home.js
 +++ b/app/controllers/home.js
 @@ -48,5 +48,6 @@
@@ -197,6 +218,13 @@ index 4184371115196e7abd83eccddf5d2949696cc2ef..64a895f9d5f444ebb522199237c2108e
 +              $scope.compileTweaks()
              }
            }
+@@ -890,5 +906,5 @@
+         })
+         .otherwise({
+-          template: `<h1>MZD-AIO-TI</h1>`
++          template: `<h1>KandaiCMU</h1>`
+         })
+     })
 diff --git a/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js b/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js
 index 87fd1da2c3e9a50fe4945ac2b7f9c0b32cf10a1d..bc5a851cc1a0b332c42cad40ca2f70a001a6fc1e 100644
 --- a/app/files/tweaks/config/aio-app/jci/gui/apps/_aiotweaks/js/mzd.js
@@ -439,14 +467,17 @@ index c6317fbfaeb897e841b1b4d47176c1e6cb38be6a..a87b27d06fdc8a6dbffde5c283675038
          }
        }
 diff --git a/app/index.html b/app/index.html
-index e49e81080722b751787121bff69e6cc371bc7017..fa10f0374b206ed58a5d3f675c2cdfd95a9a0785 100644
+index e49e81080722b751787121bff69e6cc371bc7017..eed6714c84ffc8c89b40dd3fb556b77aaa63410d 100644
 --- a/app/index.html
 +++ b/app/index.html
-@@ -23,5 +23,5 @@
-   <meta name="description" content="MZD-AIO-TI | MZD All In One Tweaks Installer.  An Installer And Uninstaller for 40+ 'Tweaks' For the Mazda MZD Infotainment System.">
+@@ -21,7 +21,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="initial-scale=1, maximum-scale=1.5">
+-  <meta name="description" content="MZD-AIO-TI | MZD All In One Tweaks Installer.  An Installer And Uninstaller for 40+ 'Tweaks' For the Mazda MZD Infotainment System.">
++  <meta name="description" content="KandaiCMU community desktop based on MZD-AIO.">
    <meta name="author" content="Trevelopment | Trevor G Martin">
 -  <title>MZD-AIO-TI | MZD All In One Tweaks Installer.</title>
-+  <title>Miata Spirit | MZD-AIO community development build</title>
++  <title>KandaiCMU</title>
    <script>if (typeof module === 'object') {window.module = module; module = undefined;}</script>
    <script src="./assets/vendor/jquery.min.js"></script>
 @@ -48,4 +48,5 @@
@@ -456,17 +487,45 @@ index e49e81080722b751787121bff69e6cc371bc7017..fa10f0374b206ed58a5d3f675c2cdfd9
    <script src="./assets/js/messages-settings.js"></script>
    <!--script src="./assets/vendor/angular-mocks/angular-mocks.js"></script>-->
 diff --git a/app/main.js b/app/main.js
-index b7e841335c677e2246812a69dc25bcf9f3f3175c..706f245a19432e73052238421f0606f2c7f31447 100644
+index b7e841335c677e2246812a69dc25bcf9f3f3175c..148c2b67cf666bac9cece70d5d29ceba94555070 100644
 --- a/app/main.js
 +++ b/app/main.js
-@@ -14,4 +14,6 @@
+@@ -14,4 +14,18 @@
  const electron = require('electron')
  const app = electron.app
-+// Isolate desktop settings before any module creates its store.
-+app.setPath('userData', require('path').join(app.getPath('appData'), 'Miata Spirit'))
++const path = require('path')
++const fs = require('fs')
++const desktopName = 'KandaiCMU'
++// Keep existing preferences in place. Never use the stock editor's store.
++const previousName = 'Miata Spirit'
++function profileDir (parent) {
++  const current = path.join(parent, desktopName)
++  const previous = path.join(parent, previousName)
++  if (!fs.existsSync(path.join(current, 'aio-persist.json')) &&
++      fs.existsSync(path.join(previous, 'aio-persist.json'))) return previous
++  return current
++}
++app.setName(desktopName)
++app.setPath('userData', profileDir(app.getPath('appData')))
  const BrowserWindow = electron.BrowserWindow
  const Menu = electron.Menu
-@@ -75,6 +77,5 @@ crashReporter.start({
+@@ -28,8 +42,6 @@ process.on('uncaughtException', (e) => {
+ })
+ const windowStateKeeper = require('electron-window-state')
+-const path = require('path')
+ const pjson = require('./package.json')
+ const _ = require('lodash')
+-const fs = require('fs')
+ const rimraf = require('rimraf')
+ const extract = require('extract-zip') // For Unzipping
+@@ -45,5 +57,5 @@ require('./menus/menu.js') // Menu
+ require('./menus/context-menu.js')
+ require('./menus/shortcuts.js')
+-require('./lib/log')(pjson.productName || 'MZD-AIO-TI')
++require('./lib/log')(desktopName)
+ var hasColorFiles = fs.existsSync(`${app.getPath('userData')}/color-schemes/`)
+ var hasSpeedCamFiles = fs.existsSync(`${app.getPath('userData')}/speedcam-patch/`)
+@@ -75,6 +87,5 @@ crashReporter.start({
    companyName: 'Trevelopment',
    submitURL: 'https://trevelopment.com/crash/bin/mini-breakpad-server',
 -  uploadToServer: true,
@@ -474,7 +533,17 @@ index b7e841335c677e2246812a69dc25bcf9f3f3175c..706f245a19432e73052238421f0606f2
 +  uploadToServer: false
  })
  if (isDev) {
-@@ -108,6 +109,12 @@ app.setName(pjson.productName || 'MZD-AIO-TI')
+@@ -90,5 +101,5 @@ if (isDev) {
+   console.log(`Home: ${app.getPath('home')}`)
+ }
+-app.setAppUserModelId('com.trevelopment.mzd-aio-ti')
++app.setAppUserModelId('io.github.benstein1.kandaicmu')
+ // Adds debug features like hotkeys for triggering dev tools and reload
+ // (disabled in production, unless the menu item is displayed)
+@@ -105,9 +116,16 @@ let mailform = null
+ let tray = null
+ let imageJoin = null
+-app.setName(pjson.productName || 'MZD-AIO-TI')
 
  function initialize () {
 -  if (!persistantData.has('copyFolderLocation')) {
@@ -482,14 +551,37 @@ index b7e841335c677e2246812a69dc25bcf9f3f3175c..706f245a19432e73052238421f0606f2
 +  // The compiler clears _copy_to_usb on each build. Keep the original
 +  // editor's output outside this profile even when both use Desktop.
 +  function spiritLocation (loc) {
-+    return path.join(app.getPath(loc), 'Miata Spirit')
++    return path.join(app.getPath(loc), desktopName)
 +  }
 +  const current = persistantData.get('copyFolderLocation')
-+  if (!current || path.basename(current) !== 'Miata Spirit') {
++  if (current && path.basename(current) === previousName) {
++    persistantData.set('copyFolderLocation', path.join(path.dirname(current), desktopName))
++  } else if (!current || path.basename(current) !== desktopName) {
 +    persistantData.set('copyFolderLocation', spiritLocation('desktop'))
    }
 
-@@ -191,6 +198,6 @@ function initialize () {
+@@ -128,5 +146,5 @@ function initialize () {
+     })
+     const win = new BrowserWindow({
+-      'title': app.getName() || 'MZD-AIO-TI | Mazda All In One Tweaks Installer',
++      'title': desktopName,
+       'width': mainWindowState.width,
+       'height': mainWindowState.height,
+@@ -153,5 +171,5 @@ function initialize () {
+         title: 'Unresponsive',
+         detail: '',
+-        message: 'MZD-AIO-TI is unresponsive, would you like to close the app?',
++        message: 'KandaiCMU is unresponsive. Close the app?',
+         buttons: ['Close', 'Wait'],
+         defaultId: 0,
+@@ -181,5 +199,5 @@ function initialize () {
+     win.webContents.on('crashed', () => {
+       // In the real world you should display a box and do something
+-      dialog.showErrorBox('MZD-AIO-TI has crashed', 'MZD-AIO-TI ERROR')
++      dialog.showErrorBox(desktopName, 'KandaiCMU has closed unexpectedly.')
+       console.error('The window has just crashed')
+     })
+@@ -191,6 +209,6 @@ function initialize () {
 
      function setCopyLoc (loc) {
 -      persistantData.set('copyFolderLocation', app.getPath(loc))
@@ -498,7 +590,14 @@ index b7e841335c677e2246812a69dc25bcf9f3f3175c..706f245a19432e73052238421f0606f2
 +      win.webContents.send('set-copy-loc', spiritLocation(loc))
        console.log(`Copy_to_usb: ${persistantData.get('copyFolderLocation')}`)
      }
-@@ -269,23 +276,5 @@ function initialize () {
+@@ -228,5 +246,5 @@ function initialize () {
+       ]
+       var trayMenu = Menu.buildFromTemplate(template)
+-      tray.setToolTip('MZD-AIO-TI')
++      tray.setToolTip(desktopName)
+       tray.setContextMenu(trayMenu)
+       tray.on('click', () => {
+@@ -269,23 +287,5 @@ function initialize () {
        persistantData.set('menuLock', true)
      }
 -    // Manage automatic updates
@@ -520,10 +619,10 @@ index b7e841335c677e2246812a69dc25bcf9f3f3175c..706f245a19432e73052238421f0606f2
 -      console.error(e.message)
 -      dialog.showErrorBox('Update Error', e.message)
 -    }
-+    // Stock desktop updates cannot update a Miata Spirit build.
++    // Stock desktop updates cannot update a KandaiCMU build.
      try {
        getUSBDrives()
-@@ -357,12 +346,16 @@ function initialize () {
+@@ -357,12 +357,16 @@ function initialize () {
      })
      imageJoin.loadURL(`file://${__dirname}/views/joiner.html#joiner`)
 -    imageJoin.on('did-finish-load', () => {})
@@ -547,16 +646,52 @@ index b7e841335c677e2246812a69dc25bcf9f3f3175c..706f245a19432e73052238421f0606f2
 +      }
      })
    })
+@@ -445,5 +449,5 @@ ipc.on('open-file-default', function (event) {
+ function openBGFolder (path, event) {
+   dialog.showOpenDialog({
+-    title: 'MZD-AIO-TI | Background Image Will Be Resized To: 800 px X 480 px and converted to png format.',
++    title: 'KandaiCMU | Background Image Will Be Resized To: 800 px X 480 px and converted to png format.',
+     properties: ['openFile'],
+     defaultPath: path,
+@@ -457,5 +461,5 @@ function openBGFolder (path, event) {
+ ipc.on('open-offscreen-bg', function (event) {
+   dialog.showOpenDialog({
+-    title: 'MZD-AIO-TI | Off Screen Background Image Will Be Resized To: 800 px X 480 px and converted to png format.',
++    title: 'KandaiCMU | Off Screen Background Image Will Be Resized To: 800 px X 480 px and converted to png format.',
+     properties: ['openFile'],
+     defaultPath: backgroundDir,
+@@ -478,5 +482,5 @@ ipc.on('transparent-blnk-art', function (event) {
+ ipc.on('open-file-blnk-art', function (event) {
+   dialog.showOpenDialog({
+-    title: 'MZD-AIO-TI | Blank Album Art Image Will Be Resized To: 146 px X 146 px and converted to png format.',
++    title: 'KandaiCMU | Blank Album Art Image Will Be Resized To: 146 px X 146 px and converted to png format.',
+     properties: ['openFile'],
+     defaultPath: blankAlbumArtDir,
+@@ -490,5 +494,5 @@ ipc.on('open-file-blnk-art', function (event) {
+ ipc.on('bg-no-resize', (event, arg) => {
+   dialog.showOpenDialog({
+-    title: 'MZD-AIO-TI | Choose A Joined Background (Will Not Be Resized).',
++    title: 'KandaiCMU | Choose A Joined Background (Will Not Be Resized).',
+     properties: ['openFile'],
+     filters: [
+@@ -507,5 +511,5 @@ ipc.on('theme-jci', function (event) {
+ function openThemeDialog (event) {
+   dialog.showOpenDialog({
+-    title: 'MZD-AIO-TI | Choose The JCI Folder From Any Theme Package.',
++    title: 'KandaiCMU | Choose The JCI Folder From Any Theme Package.',
+     properties: ['openDirectory']
+   }, function (files) {
 diff --git a/app/views/main.htm b/app/views/main.htm
-index 64a852f9034775baad1c460e046a545e80990363..b526ec57eb912cb1c478e0739d31fb1f11f29451 100644
+index 64a852f9034775baad1c460e046a545e80990363..face754e5232c8ceff7492787968958a111fcee2 100644
 --- a/app/views/main.htm
 +++ b/app/views/main.htm
-@@ -1,3 +1,14 @@
+@@ -1,4 +1,15 @@
  <div id="header" style="" class="w3-teal" ng-cloak>
+-  <h1 id="mzd-title" class="mazda">MZD-AIO
 +  <div id="spiritExportPanel" style="position:absolute;left:58px;top:50%;transform:translateY(-50%);z-index:1;font:13px Arial,sans-serif;text-align:left">
 +    <button type="button" id="spiritExport" class="btn btn-sm w3-ripple" style="background:#12252d;color:white;padding:6px 10px;text-align:left;line-height:1.25"
 +      ng-click="exportNavigation()" ng-disabled="spirit.busy" aria-describedby="spiritExportNotice">
-+      <strong>Export navigation + fixes</strong><br><span id="spiritExportNotice" style="font-size:11px;color:#a6f1e8">Miata Spirit · VM package</span>
++      <strong>Export navigation + fixes</strong><br><span id="spiritExportNotice" style="font-size:11px;color:#a6f1e8">KandaiCMU · VM package</span>
 +    </button>
 +    <div ng-show="spirit.status" style="position:absolute;top:calc(100% + 10px);width:330px;padding:12px 30px 12px 12px;box-shadow:0 2px 9px #0005;background:#12252d;color:white;overflow-wrap:anywhere">
 +      <button type="button" ng-hide="spirit.busy" aria-label="Dismiss" ng-click="spirit.status='';spirit.folder=''" style="border:none;background:none;font-size:20px;position:absolute;right:4px;top:3px">×</button>
@@ -564,5 +699,13 @@ index 64a852f9034775baad1c460e046a545e80990363..b526ec57eb912cb1c478e0739d31fb1f
 +      <div id="spiritExportFolder" ng-if="spirit.folder" ng-bind="spirit.folder" style="margin-top:6px;user-select:text;-webkit-user-select:text"></div>
 +    </div>
 +  </div>
-   <h1 id="mzd-title" class="mazda">MZD-AIO
++  <h1 id="mzd-title" class="mazda"><span style="font:700 34px Arial,sans-serif;letter-spacing:-1px;text-transform:none">KandaiCMU</span>
      <small><i>v</i>{{appVer}}</small>
+     <!-- Split button -->
+@@ -41,5 +52,5 @@
+ <header>
+   <span id="openNav" class="w3-opennav w3-xxlarge w3-display-topleft w3-padding w3-text-black" onclick="w3_open()" style="position:fixed">&#9776;</span>
+-  <h1 id="mzd-title-hidden" class="mazda" style="visibility:hidden;">MZD-AIO-TI</h1>
++  <h1 id="mzd-title-hidden" class="mazda" style="visibility:hidden;">KandaiCMU</h1>
+   <span id="openSidePanel" class="w3-opennav w3-xxlarge w3-display-topright w3-padding w3-text-black w3-hide" onclick="w3_openright()" style="position:fixed">&#9776;</span>
+ </header>

@@ -1,23 +1,25 @@
-# Miata Spirit
+# KandaiCMU
 
 ![Red ND roadster beside a bay at sunset](wallpaper.png)
 
-A free community project for Mazda Connect. We’re building on [Trevelopment’s MZD-AIO 2.8.6](https://github.com/Trevelopment/MZD-AIO/tree/409c724ed860497b2a34f9367cb4a019287846ea) to keep the controls owners know, retire unwanted audio services and run navigation with offline OpenStreetMap data.
+KandaiCMU is an independent community project for Mazda Connect. It has no affiliation with Mazda. We’re building on [Trevelopment’s MZD-AIO 2.8.6](https://github.com/Trevelopment/MZD-AIO/tree/409c724ed860497b2a34f9367cb4a019287846ea) to keep the controls owners know, retire unwanted audio services and run navigation with offline OpenStreetMap data.
 
 ## Build the desktop editor
 
-On Linux, keep the original MZD-AIO-TI 2.8.6 installed. From the Miata Spirit repository root, use Python 3.11 or newer and Git.
+On Linux, keep the original MZD-AIO-TI 2.8.6 installed. From the KandaiCMU repository root, use Python 3.11 or newer and Git.
 
 ```sh
 python3 -IB build_desktop.py
-./local/desktop/Miata-Spirit
+./local/desktop/KandaiCMU
 ```
 
-The builder checks the installed archive in `/opt/MZD-AIO-TI`, applies the changes to a local copy and reads back every changed member. Pass `--base PATH` for a different location of the same Linux build. Use `--output PATH` to choose a fresh destination. The app shares runtime libraries and stock backgrounds with the original installation. Its separate preferences start empty. It disables stock automatic updates and crash uploads.
+The builder checks the installed archive in `/opt/MZD-AIO-TI`, applies the changes to a local copy and reads back every changed member. Pass `--base PATH` for a different location of the same Linux build. Use `--output PATH` to choose a fresh destination. The app shares runtime libraries and stock backgrounds with the original installation. It disables stock automatic updates and crash uploads.
+
+KandaiCMU keeps its settings separate from the original AIO editor. If you used the previous community build, KandaiCMU can reuse that profile in place. New compilations use a KandaiCMU folder under the same output location. Earlier exports stay where they are.
 
 ### Which button to use
 
-- **Start Compilation** uses AIO’s theme picker, selected tweaks and USB compiler. It rebuilds `Miata Spirit/_copy_to_usb` under Desktop by default. Keep your only copies of themes and exports outside that scratch folder. Bundled and custom themes can be selected without downloading the color pack. Some color schemes still require the original assets.
+- **Start Compilation** uses AIO’s theme picker, selected tweaks and USB compiler. It rebuilds `KandaiCMU/_copy_to_usb` under Desktop by default. Keep your only copies of themes and exports outside that scratch folder. Bundled and custom themes can be selected without downloading the color pack. Some color schemes still require the original assets.
 - **Export navigation + fixes** verifies and copies an existing matched development package to a new folder on the computer. Select the build ID folder containing both `Install` and `Remove`, then choose a separate destination. Build the desktop with `--pair PATH_TO_BUILD_ID_FOLDER` to remember a trusted local source. That setting records its absolute path. Keep the generated desktop private.
 
 The navigation package assumes existing authorized root and a working AIO USB handoff. It contains a fixed set of application changes against an already configured system. It does not incorporate new checkbox selections. Keep the two outputs separate. Combining them could replace an entry script or change files required for rollback. Map data goes on a separate SD card.
